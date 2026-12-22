@@ -1,0 +1,261 @@
+[
+    {
+        "id": "tab_pet_water",
+        "type": "tab",
+        "label": "寵物飲水提醒系統",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "mqtt_in_status",
+        "type": "mqtt in",
+        "z": "tab_pet_water",
+        "name": "訂閱寵物飲水狀態",
+        "topic": "course/115-1/D1546717/pet_water/status",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker_clearsky",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 160,
+        "y": 140,
+        "wires": [
+            [
+                "fn_extract_water",
+                "fn_extract_temp"
+            ]
+        ]
+    },
+    {
+        "id": "fn_extract_water",
+        "type": "function",
+        "z": "tab_pet_water",
+        "name": "取出剩餘水量 %",
+        "func": "if (msg.payload && typeof msg.payload.water_pct === 'number') {\n    msg.payload = msg.payload.water_pct;\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 120,
+        "wires": [
+            [
+                "ui_gauge_water",
+                "ui_chart_water"
+            ]
+        ]
+    },
+    {
+        "id": "fn_extract_temp",
+        "type": "function",
+        "z": "tab_pet_water",
+        "name": "取出環境溫度 °C",
+        "func": "if (msg.payload && typeof msg.payload.temp_c === 'number') {\n    msg.payload = msg.payload.temp_c + ' °C (' + (msg.payload.dht_status || '') + ')';\n    return msg;\n}\nmsg.payload = '讀取失敗';\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 180,
+        "wires": [
+            [
+                "ui_text_temp"
+            ]
+        ]
+    },
+    {
+        "id": "ui_gauge_water",
+        "type": "ui_gauge",
+        "z": "tab_pet_water",
+        "name": "剩餘水量儀表",
+        "group": "ui_group_pet",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "剩餘水量 (%)",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#ca3838",
+            "#e6e600",
+            "#00b500"
+        ],
+        "seg1": 25,
+        "seg2": 60,
+        "x": 630,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "ui_chart_water",
+        "type": "ui_chart",
+        "z": "tab_pet_water",
+        "name": "水量趨勢圖",
+        "group": "ui_group_pet",
+        "order": 2,
+        "width": 6,
+        "height": 4,
+        "label": "剩餘水量變化趨勢",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": "1",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": "",
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 620,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_text_temp",
+        "type": "ui_text",
+        "z": "tab_pet_water",
+        "group": "ui_group_pet",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "環境溫度顯示",
+        "label": "水碗旁環境溫度",
+        "format": "{{msg.payload}}",
+        "x": 630,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "ui_btn_mute",
+        "type": "ui_button",
+        "z": "tab_pet_water",
+        "name": "遠端靜音",
+        "group": "ui_group_pet",
+        "order": 4,
+        "width": 3,
+        "height": 1,
+        "label": "遠端靜音",
+        "payload": "mute",
+        "payloadType": "str",
+        "topic": "course/115-1/D1546717/pet_water/cmd",
+        "x": 150,
+        "y": 280,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "ui_btn_unmute",
+        "type": "ui_button",
+        "z": "tab_pet_water",
+        "name": "解除靜音",
+        "group": "ui_group_pet",
+        "order": 5,
+        "width": 3,
+        "height": 1,
+        "label": "解除靜音",
+        "payload": "unmute",
+        "payloadType": "str",
+        "topic": "course/115-1/D1546717/pet_water/cmd",
+        "x": 150,
+        "y": 340,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_cmd",
+        "type": "mqtt out",
+        "z": "tab_pet_water",
+        "name": "發布控制指令",
+        "topic": "course/115-1/D1546717/pet_water/cmd",
+        "qos": "1",
+        "retain": "true",
+        "broker": "broker_clearsky",
+        "x": 420,
+        "y": 310,
+        "wires": []
+    },
+    {
+        "id": "broker_clearsky",
+        "type": "mqtt-broker",
+        "name": "ClearSky MQTT",
+        "broker": "mqtt.clearsky.idv.tw",
+        "port": "1883",
+        "clientid": "nodered-D1546717-pet",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ui_group_pet",
+        "type": "ui_group",
+        "name": "水位與遠端控制",
+        "tab": "ui_tab_pet",
+        "order": 1,
+        "disp": true,
+        "width": "6"
+    },
+    {
+        "id": "ui_tab_pet",
+        "type": "ui_tab",
+        "name": "寵物飲水監測",
+        "icon": "dashboard",
+        "order": 1
+    },
+    {
+        "id": "04070cd9e18c3e2f",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

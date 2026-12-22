@@ -43,3 +43,6 @@
 ## 7. 參考資料與 AI 使用聲明
 - 參考資料：課程教材（W01–W12 Python 與 ESP32 MicroPython / Node-RED 講義）。
 - AI 使用聲明：使用 AI 工具協助規劃專案架構、撰寫程式草稿、Node-RED Flow 與簡報大綱；所有硬體接線、異常門檻調整與實機測試皆由本人執行與驗證。
+
+## 8. GitHub 儲存庫
+- https://github.com

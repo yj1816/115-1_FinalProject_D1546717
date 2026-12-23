@@ -11,19 +11,21 @@
         "type": "mqtt in",
         "z": "tab_pet_water",
         "name": "訂閱寵物飲水狀態",
-        "topic": "course/115-1/D1546717/pet_water/status",
+        "topic": "D1546717/aita/esp32/sensor",
         "qos": "1",
         "datatype": "json",
         "broker": "broker_clearsky",
         "nl": false,
         "rap": false,
         "inputs": 0,
-        "x": 160,
+        "x": 110,
         "y": 140,
         "wires": [
             [
                 "fn_extract_water",
-                "fn_extract_temp"
+                "fn_extract_temp",
+                "0891c73bf17e9298",
+                "4ebd02365a4f608f"
             ]
         ]
     },
@@ -32,15 +34,15 @@
         "type": "function",
         "z": "tab_pet_water",
         "name": "取出剩餘水量 %",
-        "func": "if (msg.payload && typeof msg.payload.water_pct === 'number') {\n    msg.payload = msg.payload.water_pct;\n    return msg;\n}\nreturn null;",
+        "func": "msg.payload = msg.payload.water_pct;\nreturn msg;\n",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 390,
-        "y": 120,
+        "x": 560,
+        "y": 160,
         "wires": [
             [
                 "ui_gauge_water",
@@ -60,8 +62,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 390,
-        "y": 180,
+        "x": 560,
+        "y": 220,
         "wires": [
             [
                 "ui_text_temp"
@@ -90,8 +92,8 @@
         ],
         "seg1": 25,
         "seg2": 60,
-        "x": 630,
-        "y": 80,
+        "x": 800,
+        "y": 120,
         "wires": []
     },
     {
@@ -131,8 +133,8 @@
         "outputs": 1,
         "useDifferentColor": false,
         "className": "",
-        "x": 620,
-        "y": 140,
+        "x": 790,
+        "y": 180,
         "wires": [
             []
         ]
@@ -148,8 +150,8 @@
         "name": "環境溫度顯示",
         "label": "水碗旁環境溫度",
         "format": "{{msg.payload}}",
-        "x": 630,
-        "y": 200,
+        "x": 800,
+        "y": 240,
         "wires": []
     },
     {
@@ -161,15 +163,22 @@
         "order": 4,
         "width": 3,
         "height": 1,
+        "passthru": false,
         "label": "遠端靜音",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
         "payload": "mute",
         "payloadType": "str",
-        "topic": "course/115-1/D1546717/pet_water/cmd",
-        "x": 150,
-        "y": 280,
+        "topic": "D1546717/aita/esp32/cmd",
+        "topicType": "str",
+        "x": 100,
+        "y": 640,
         "wires": [
             [
-                "mqtt_out_cmd"
+                "89f8764f112e24e5"
             ]
         ]
     },
@@ -182,15 +191,22 @@
         "order": 5,
         "width": 3,
         "height": 1,
+        "passthru": false,
         "label": "解除靜音",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
         "payload": "unmute",
         "payloadType": "str",
-        "topic": "course/115-1/D1546717/pet_water/cmd",
-        "x": 150,
-        "y": 340,
+        "topic": "D1546717/aita/esp32/cmd",
+        "topicType": "str",
+        "x": 80,
+        "y": 560,
         "wires": [
             [
-                "mqtt_out_cmd"
+                "6ca6ee19ab38b4b2"
             ]
         ]
     },
@@ -199,13 +215,121 @@
         "type": "mqtt out",
         "z": "tab_pet_water",
         "name": "發布控制指令",
-        "topic": "course/115-1/D1546717/pet_water/cmd",
+        "topic": "D1546717/aita/esp32/cmd",
         "qos": "1",
         "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
         "broker": "broker_clearsky",
-        "x": 420,
-        "y": 310,
+        "x": 860,
+        "y": 560,
         "wires": []
+    },
+    {
+        "id": "0891c73bf17e9298",
+        "type": "debug",
+        "z": "tab_pet_water",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 390,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "4ebd02365a4f608f",
+        "type": "function",
+        "z": "tab_pet_water",
+        "name": "function 3",
+        "func": "let d = msg.payload;\nif (d && d.water_pct !== null && d.water_pct < 25 && !flow.get(\"muted\")) {\n    msg.payload = \"寵物水碗水量不足，請記得補水\";\n    return msg;\n}\nreturn null;\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 480,
+        "wires": [
+            [
+                "3a2ff4149c50a89d"
+            ]
+        ]
+    },
+    {
+        "id": "3a2ff4149c50a89d",
+        "type": "ui_audio",
+        "z": "tab_pet_water",
+        "name": "",
+        "group": "ui_group_pet",
+        "voice": "",
+        "always": "",
+        "x": 570,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "89f8764f112e24e5",
+        "type": "change",
+        "z": "tab_pet_water",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "muted",
+                "pt": "flow",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 520,
+        "y": 620,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "6ca6ee19ab38b4b2",
+        "type": "change",
+        "z": "tab_pet_water",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "muted",
+                "pt": "flow",
+                "to": "false",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 340,
+        "y": 560,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
     },
     {
         "id": "broker_clearsky",
@@ -251,7 +375,7 @@
         "order": 1
     },
     {
-        "id": "04070cd9e18c3e2f",
+        "id": "e76f6cd97128cae1",
         "type": "global-config",
         "env": [],
         "modules": {
